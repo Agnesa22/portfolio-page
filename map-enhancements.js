@@ -156,25 +156,6 @@
             }
 
 
-            .contact-map-description {
-                max-width: 420px;
-
-                margin-top: 14px;
-
-                font-size: 13px;
-
-                line-height: 1.65;
-
-                color:
-                    rgba(
-                        244,
-                        237,
-                        229,
-                        0.72
-                    );
-            }
-
-
             /* =====================================
                RESET BUTTON
             ===================================== */
@@ -722,15 +703,6 @@
                             Switzerland.
                         </span>
                     </h3>
-
-
-                    <p class="contact-map-description">
-                        Interaktive Kartenansicht mit
-                        Leaflet und OpenStreetMap.
-                        Der dargestellte Punkt zeigt
-                        Bern als Standortregion und
-                        keine private Adresse.
-                    </p>
 
                 </div>
 
