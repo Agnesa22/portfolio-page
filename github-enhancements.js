@@ -31,7 +31,7 @@
 
 
     const CACHE_KEY =
-        "agnesa-github-dashboard-v4";
+        "agnesa-github-dashboard-v5";
 
 
     const CACHE_DURATION =
@@ -1146,10 +1146,12 @@
                 ) =>
 
                     new Date(
+                        second.pushed_at ||
                         second.updated_at
                     ) -
 
                     new Date(
+                        first.pushed_at ||
                         first.updated_at
                     )
             );
@@ -1784,6 +1786,11 @@
             "Öffentliches GitHub Repository.";
 
 
+        const lastPush =
+            repository.pushed_at ||
+            repository.updated_at;
+
+
         return `
 
             <a
@@ -1830,7 +1837,7 @@
                     <span class="github-updated">
                         Updated
                         ${formatDate(
-                            repository.updated_at
+                            lastPush
                         )}
                     </span>
 
