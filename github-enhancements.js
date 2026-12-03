@@ -3,23 +3,6 @@
     // =========================================
     // GITHUB ACTIVITY DASHBOARD
     // =========================================
-    //
-    // Features:
-    // - GitHub Profile API
-    // - GitHub Repositories API
-    // - GitHub Commits API
-    // - Kombination mehrerer Datenquellen
-    // - LocalStorage Caching
-    // - Dynamische Statistiken
-    // - Dynamische Sprachfilter
-    // - Recent Commit Activity
-    // - Responsive Rendering
-    // - Fehlerbehandlung
-    //
-    // Dieses Modul erweitert nur die bestehende
-    // GitHub-Sektion des Portfolios.
-    // =========================================
-
 
     // =========================================
     // CONFIG
@@ -48,11 +31,11 @@
 
 
     const CACHE_KEY =
-        "agnesa-github-dashboard-v3";
+        "agnesa-github-dashboard-v4";
 
 
     const CACHE_DURATION =
-        30 * 60 * 1000;
+        5 * 60 * 1000;
 
 
     const DEFAULT_FILTER =
@@ -108,18 +91,10 @@
         style.textContent =
             `
 
-            /* =====================================
-               DASHBOARD
-            ===================================== */
-
             .github-dashboard-v2 {
                 margin-bottom: 38px;
             }
 
-
-            /* =====================================
-               STATISTICS
-            ===================================== */
 
             .github-stats-v2 {
                 display: grid;
@@ -261,10 +236,6 @@
             }
 
 
-            /* =====================================
-               FILTERS
-            ===================================== */
-
             .github-filter-wrapper-v2 {
                 padding: 22px 0 0;
 
@@ -376,10 +347,6 @@
             }
 
 
-            /* =====================================
-               TECH INFO
-            ===================================== */
-
             .github-tech-note-v2 {
                 margin-top: 20px;
 
@@ -427,10 +394,6 @@
                 white-space: nowrap;
             }
 
-
-            /* =====================================
-               CONTENT LAYOUT
-            ===================================== */
 
             .github-content-layout-v2 {
                 display: grid;
@@ -488,10 +451,6 @@
             }
 
 
-            /* =====================================
-               REPOSITORY GRID
-            ===================================== */
-
             .github-content-layout-v2
             #github-repositories {
                 display: grid;
@@ -510,10 +469,6 @@
                 margin-right: 0;
             }
 
-
-            /* =====================================
-               RECENT ACTIVITY
-            ===================================== */
 
             .github-activity-panel-v2 {
                 min-width: 0;
@@ -713,10 +668,6 @@
             }
 
 
-            /* =====================================
-               EMPTY STATE
-            ===================================== */
-
             .github-empty-v2 {
                 min-height: 210px;
 
@@ -742,10 +693,6 @@
             }
 
 
-            /* =====================================
-               TABLET
-            ===================================== */
-
             @media (
                 max-width: 1024px
             ) {
@@ -767,10 +714,6 @@
 
             }
 
-
-            /* =====================================
-               MOBILE
-            ===================================== */
 
             @media (
                 max-width: 768px
@@ -883,7 +826,7 @@
 
 
     // =========================================
-    // DATE FORMATTING
+    // DATE
     // =========================================
 
     function formatDate(
@@ -1216,7 +1159,7 @@
 
 
     // =========================================
-    // LANGUAGE STATISTICS
+    // LANGUAGES
     // =========================================
 
     function getLanguages(
@@ -1270,7 +1213,7 @@
 
 
     // =========================================
-    // DASHBOARD STRUCTURE
+    // DASHBOARD
     // =========================================
 
     function createDashboard() {
@@ -1454,7 +1397,7 @@
 
 
                 <span class="github-cache-badge-v2">
-                    LocalStorage cache · 30 min
+                    LocalStorage cache · 5 min
                 </span>
 
             </div>
@@ -1898,7 +1841,6 @@
                         aria-hidden="true"
                     >
                         <path d="M5 19 L19 5"></path>
-
                         <path d="M10 5 H19 V14"></path>
                     </svg>
 
@@ -2017,7 +1959,7 @@
 
 
     // =========================================
-    // COMMIT MESSAGE
+    // COMMIT DATA
     // =========================================
 
     function getCommitMessage(
@@ -2037,11 +1979,6 @@
 
     }
 
-
-
-    // =========================================
-    // COMMIT DATE
-    // =========================================
 
     function getCommitDate(
         commit
@@ -2211,7 +2148,6 @@
                                     aria-hidden="true"
                                 >
                                     <path d="M5 19 L19 5"></path>
-
                                     <path d="M10 5 H19 V14"></path>
                                 </svg>
 
@@ -2497,17 +2433,12 @@
 
 
     // =========================================
-    // REPLACE EXISTING GITHUB LOADER
+    // START
     // =========================================
 
     window.loadGitHubRepositories =
         loadEnhancedGitHubDashboard;
 
-
-
-    // =========================================
-    // FALLBACK START
-    // =========================================
 
     function start() {
 
