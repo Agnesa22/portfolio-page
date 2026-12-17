@@ -2,7 +2,7 @@
 
 Persönliche Portfolio-Website von **Agnesa Pajaziti**, entwickelt im Rahmen des Moduls **Web Engineering** an der Berner Fachhochschule (BFH).
 
-Die Website dient als digitale Visitenkarte und verbindet persönliche Informationen, ausgewählte Projekte, technische Kompetenzen und dynamische GitHub-Daten in einer modernen und responsiven Webanwendung.
+Die Website dient als digitale Visitenkarte und verbindet persönliche Informationen, ausgewählte Projekte, technische Kompetenzen und dynamische Daten in einer modernen und responsiven Webanwendung.
 
 ## Live Website
 
@@ -14,7 +14,7 @@ Das Portfolio wurde als persönliche Webpräsenz entwickelt und zeigt ausgewähl
 
 Der Fokus liegt auf der Verbindung von Business und Technologie sowie auf einer modernen, benutzerfreundlichen und responsiven Darstellung.
 
-Neben statischen Inhalten beinhaltet die Website verschiedene dynamische und interaktive Funktionen. Dazu gehören unter anderem eine GitHub REST API Integration, dynamische Projektdarstellungen, Projekt-Modals, Formularvalidierung sowie Funktionen zur Verbesserung der Barrierefreiheit.
+Neben statischen Inhalten beinhaltet die Website verschiedene dynamische und interaktive Funktionen. Dazu gehören unter anderem eine GitHub REST API Integration, eine interaktive OpenStreetMap-Karte mit Leaflet, dynamische Projektdarstellungen, Projekt-Modals, Formularvalidierung sowie Funktionen zur Verbesserung der Barrierefreiheit.
 
 Die Website wurde mit HTML, CSS und JavaScript umgesetzt und über GitHub Pages veröffentlicht.
 
@@ -29,6 +29,7 @@ Die Portfolio-Website beinhaltet:
 - interaktive Projekt-Detailansichten
 - dynamisch geladene GitHub-Daten
 - aktuelle GitHub Commit-Aktivitäten
+- interaktive OpenStreetMap-Karte
 - Kontaktformular mit Validierung
 - responsive Navigation
 - Accessibility-Optimierungen
@@ -110,13 +111,30 @@ GitHub API-Daten werden temporär im LocalStorage des Browsers gespeichert.
 
 Dadurch werden unnötige API-Anfragen reduziert und bereits geladene Daten können effizient wiederverwendet werden.
 
-Der Cache wird automatisch nach einer definierten Zeit aktualisiert.
+Der Cache wird nach fünf Minuten automatisch erneuert.
 
 ### API-Fehlerbehandlung
 
 Für GitHub API-Anfragen wurde eine Fehlerbehandlung implementiert.
 
 Falls Daten nicht geladen werden können, werden entsprechende Statusmeldungen auf der Website angezeigt.
+
+### Leaflet & OpenStreetMap
+
+Im Kontaktbereich wurde eine interaktive Karte mit **Leaflet** und **OpenStreetMap** integriert.
+
+Die Karte zeigt Bern als Standortregion und bietet unter anderem:
+
+- interaktive Kartenansicht
+- Zoom- und Verschiebefunktion
+- Standortmarker
+- Popup mit Standortinformation
+- Funktion zum erneuten Zentrieren der Karte
+- Tastaturunterstützung
+- responsive Darstellung
+- Fehlerbehandlung bei nicht verfügbarer Kartenbibliothek
+
+Die OpenStreetMap-Daten werden über eine Leaflet Tile-Layer-Integration geladen. Die notwendige OpenStreetMap-Attribution wird direkt in der Karte angezeigt.
 
 ### Kontaktformular
 
@@ -147,6 +165,7 @@ Dazu gehören:
 - ARIA-Attribute
 - Screenreader-Unterstützung bei Formularfehlern
 - Kennzeichnung ungültiger Formularfelder
+- Tastaturunterstützung für die interaktive Karte
 
 Dadurch können zentrale Funktionen der Website auch ohne Maus bedient werden.
 
@@ -177,7 +196,7 @@ Das Projekt ist modular aufgebaut.
 
 ### `index.html`
 
-Enthält die semantische Grundstruktur und sämtliche Hauptbereiche der Website.
+Enthält die semantische Grundstruktur und sämtliche Hauptbereiche der Website sowie die Einbindung externer Bibliotheken.
 
 ### `style.css`
 
@@ -204,9 +223,10 @@ Beinhaltet unter anderem:
 - GitHub Repository API
 - GitHub Commits API
 - Datenkombination
-- Caching
+- LocalStorage-Caching
 - Statistiken
 - Recent Activity
+- Fehlerbehandlung
 
 ### `accessibility-enhancements.js`
 
@@ -221,6 +241,22 @@ Beinhaltet unter anderem:
 - ARIA-Erweiterungen
 - zugänglichere Formularvalidierung
 
+### `map-enhancements.js`
+
+Eigenständiges Modul für die interaktive Kartenintegration.
+
+Beinhaltet unter anderem:
+
+- Leaflet-Integration
+- OpenStreetMap Tile Layer
+- Standortmarker für Bern
+- Popup
+- Zoom und Drag
+- Karten-Zentrierung
+- Keyboard-Unterstützung
+- responsive Kartendarstellung
+- Fehlerbehandlung
+
 ## Technologien
 
 **Frontend**
@@ -229,36 +265,4 @@ HTML5
 CSS3  
 JavaScript
 
-**Layout & Design**
-
-CSS Grid  
-Flexbox  
-Responsive Design  
-Media Queries
-
-**APIs & Daten**
-
-GitHub REST API  
-LocalStorage
-
-**Tools**
-
-GitHub  
-GitHub Pages  
-Figma
-
-## Projektstruktur
-
-```text
-portfolio-page/
-│
-├── index.html
-├── style.css
-├── script.js
-├── github-enhancements.js
-├── accessibility-enhancements.js
-├── README.md
-├── CV.pdf
-├── Pajaziti_Agnesa_paz_10922_bea.jpg
-├── casasierra-preview.png
-└── fairflat-preview.png
+**
