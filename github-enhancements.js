@@ -3,6 +3,19 @@
     // =========================================
     // GITHUB ACTIVITY DASHBOARD
     // =========================================
+    //
+    // Loading strategy:
+    //
+    // 1. Fresh LocalStorage cache
+    // 2. GitHub REST API
+    // 3. Expired LocalStorage cache
+    // 4. Static fallback data
+    //
+    // Dadurch bleibt der GitHub-Bereich auch
+    // verfügbar, wenn die öffentliche GitHub API
+    // temporär nicht erreichbar oder rate-limited ist.
+    // =========================================
+
 
     // =========================================
     // CONFIG
@@ -31,7 +44,7 @@
 
 
     const CACHE_KEY =
-        "agnesa-github-dashboard-v5";
+        "agnesa-github-dashboard-v6";
 
 
     const CACHE_DURATION =
@@ -60,6 +73,177 @@
 
     let requestPromise =
         null;
+
+
+
+    // =========================================
+    // STATIC FALLBACK DATA
+    // =========================================
+    //
+    // Diese Daten werden nur verwendet, wenn:
+    //
+    // - GitHub API nicht erreichbar ist
+    // - und kein LocalStorage Cache vorhanden ist
+    //
+    // Sie ersetzen NICHT die Live API.
+    // =========================================
+
+    const FALLBACK_PROFILE = {
+
+        public_repos:
+            1
+
+    };
+
+
+    const FALLBACK_REPOSITORIES = [
+
+        {
+            name:
+                "portfolio-page",
+
+            html_url:
+                "https://github.com/Agnesa22/portfolio-page",
+
+            description:
+                "Personal portfolio website built with HTML, CSS and JavaScript as part of the BFH Web Engineering module.",
+
+            language:
+                "JavaScript",
+
+            fork:
+                false,
+
+            archived:
+                false,
+
+            pushed_at:
+                "2026-12-17T12:00:00Z",
+
+            updated_at:
+                "2026-12-17T12:00:00Z"
+        }
+
+    ];
+
+
+    const FALLBACK_COMMITS = [
+
+        {
+            sha:
+                "3138ce2",
+
+            html_url:
+                "https://github.com/Agnesa22/portfolio-page/commits/main",
+
+            commit: {
+
+                message:
+                    "Document Leaflet and OpenStreetMap integration",
+
+                author: {
+
+                    date:
+                        "2026-12-17T12:00:00Z"
+
+                }
+
+            }
+        },
+
+
+        {
+            sha:
+                "d8ca79f",
+
+            html_url:
+                "https://github.com/Agnesa22/portfolio-page/commits/main",
+
+            commit: {
+
+                message:
+                    "Improve language consistency",
+
+                author: {
+
+                    date:
+                        "2026-12-03T12:00:00Z"
+
+                }
+
+            }
+        },
+
+
+        {
+            sha:
+                "7dafbaf",
+
+            html_url:
+                "https://github.com/Agnesa22/portfolio-page/commits/main",
+
+            commit: {
+
+                message:
+                    "Refine contact section and GitHub cache",
+
+                author: {
+
+                    date:
+                        "2026-12-03T12:00:00Z"
+
+                }
+
+            }
+        },
+
+
+        {
+            sha:
+                "0260e1b",
+
+            html_url:
+                "https://github.com/Agnesa22/portfolio-page/commits/main",
+
+            commit: {
+
+                message:
+                    "Reduce GitHub cache duration",
+
+                author: {
+
+                    date:
+                        "2026-12-03T12:00:00Z"
+
+                }
+
+            }
+        },
+
+
+        {
+            sha:
+                "347ac3f",
+
+            html_url:
+                "https://github.com/Agnesa22/portfolio-page/commits/main",
+
+            commit: {
+
+                message:
+                    "Refine OpenStreetMap section",
+
+                author: {
+
+                    date:
+                        "2026-12-03T12:00:00Z"
+
+                }
+
+            }
+        }
+
+    ];
 
 
 
@@ -866,7 +1050,10 @@
     // CACHE
     // =========================================
 
-    function getCachedData() {
+    function readCache(
+        allowExpired =
+            false
+    ) {
 
         try {
 
@@ -890,22 +1077,6 @@
 
 
             if (
-                Date.now() -
-                data.timestamp >
-                CACHE_DURATION
-            ) {
-
-                localStorage.removeItem(
-                    CACHE_KEY
-                );
-
-
-                return null;
-
-            }
-
-
-            if (
                 !data.profile ||
                 !Array.isArray(
                     data.repositories
@@ -918,7 +1089,25 @@
             }
 
 
-            return data;
+            const expired =
+                Date.now() -
+                data.timestamp >
+                CACHE_DURATION;
+
+
+            if (
+                expired &&
+                !allowExpired
+            ) {
+                return null;
+            }
+
+
+            return {
+                ...data,
+                expired:
+                    expired
+            };
 
         } catch (
             error
@@ -930,16 +1119,12 @@
             );
 
 
-            localStorage.removeItem(
-                CACHE_KEY
-            );
-
-
             return null;
 
         }
 
     }
+
 
 
     function cacheData(
@@ -954,6 +1139,7 @@
                 CACHE_KEY,
 
                 JSON.stringify({
+
                     timestamp:
                         Date.now(),
 
@@ -965,6 +1151,7 @@
 
                     commits:
                         commits
+
                 })
             );
 
@@ -984,41 +1171,18 @@
 
 
     // =========================================
-    // API
+    // API REQUEST
     // =========================================
 
-    async function requestGitHubData() {
-
-        const cached =
-            getCachedData();
-
-
-        if (
-            cached
-        ) {
-
-            return {
-                profile:
-                    cached.profile,
-
-                repositories:
-                    cached.repositories,
-
-                commits:
-                    cached.commits,
-
-                source:
-                    "cache"
-            };
-
-        }
-
+    async function requestGitHubAPI() {
 
         const options = {
 
             headers: {
+
                 Accept:
                     "application/vnd.github+json"
+
             }
 
         };
@@ -1118,6 +1282,122 @@
 
             source:
                 "api"
+
+        };
+
+    }
+
+
+
+    // =========================================
+    // DATA LOADING STRATEGY
+    // =========================================
+
+    async function requestGitHubData() {
+
+        // -------------------------------------
+        // 1. Fresh Cache
+        // -------------------------------------
+
+        const freshCache =
+            readCache(
+                false
+            );
+
+
+        if (
+            freshCache
+        ) {
+
+            return {
+
+                profile:
+                    freshCache.profile,
+
+                repositories:
+                    freshCache.repositories,
+
+                commits:
+                    freshCache.commits,
+
+                source:
+                    "cache"
+
+            };
+
+        }
+
+
+        // -------------------------------------
+        // 2. Live API
+        // -------------------------------------
+
+        try {
+
+            return await requestGitHubAPI();
+
+        } catch (
+            error
+        ) {
+
+            console.warn(
+                "GitHub live API unavailable:",
+                error
+            );
+
+        }
+
+
+        // -------------------------------------
+        // 3. Expired Cache
+        // -------------------------------------
+
+        const staleCache =
+            readCache(
+                true
+            );
+
+
+        if (
+            staleCache
+        ) {
+
+            return {
+
+                profile:
+                    staleCache.profile,
+
+                repositories:
+                    staleCache.repositories,
+
+                commits:
+                    staleCache.commits,
+
+                source:
+                    "stale-cache"
+
+            };
+
+        }
+
+
+        // -------------------------------------
+        // 4. Static Fallback
+        // -------------------------------------
+
+        return {
+
+            profile:
+                FALLBACK_PROFILE,
+
+            repositories:
+                FALLBACK_REPOSITORIES,
+
+            commits:
+                FALLBACK_COMMITS,
+
+            source:
+                "fallback"
 
         };
 
@@ -1518,6 +1798,49 @@
 
 
     // =========================================
+    // COMMIT DATA
+    // =========================================
+
+    function getCommitMessage(
+        commit
+    ) {
+
+        const message =
+            commit?.commit?.message ||
+            "Repository update";
+
+
+        return message
+            .split(
+                "\n"
+            )[0]
+            .trim();
+
+    }
+
+
+
+    function getCommitDate(
+        commit
+    ) {
+
+        return (
+            commit?.commit
+                ?.author
+                ?.date
+            ||
+            commit?.commit
+                ?.committer
+                ?.date
+            ||
+            null
+        );
+
+    }
+
+
+
+    // =========================================
     // STATISTICS
     // =========================================
 
@@ -1862,7 +2185,7 @@
 
 
     // =========================================
-    // RENDER REPOSITORIES
+    // REPOSITORY RENDERING
     // =========================================
 
     function renderRepositories() {
@@ -1927,26 +2250,6 @@
         }
 
 
-        if (
-            !visible.length
-        ) {
-
-            container.innerHTML =
-                `
-
-                <div class="github-empty-v2">
-                    Keine Repositories für
-                    diesen Filter vorhanden.
-                </div>
-
-                `;
-
-
-            return;
-
-        }
-
-
         container.innerHTML =
             visible
                 .map(
@@ -1966,49 +2269,7 @@
 
 
     // =========================================
-    // COMMIT DATA
-    // =========================================
-
-    function getCommitMessage(
-        commit
-    ) {
-
-        const message =
-            commit?.commit?.message ||
-            "Repository update";
-
-
-        return message
-            .split(
-                "\n"
-            )[0]
-            .trim();
-
-    }
-
-
-    function getCommitDate(
-        commit
-    ) {
-
-        return (
-            commit?.commit
-                ?.author
-                ?.date
-            ||
-            commit?.commit
-                ?.committer
-                ?.date
-            ||
-            null
-        );
-
-    }
-
-
-
-    // =========================================
-    // ACTIVITY
+    // RECENT ACTIVITY
     // =========================================
 
     function renderActivity(
@@ -2033,26 +2294,6 @@
                 0,
                 MAX_COMMITS
             );
-
-
-        if (
-            !visibleCommits.length
-        ) {
-
-            container.innerHTML =
-                `
-
-                <div class="github-empty-v2">
-                    Aktuell sind keine
-                    Commit-Daten verfügbar.
-                </div>
-
-                `;
-
-
-            return;
-
-        }
 
 
         container.innerHTML =
@@ -2268,7 +2509,7 @@
     // =========================================
 
     function updateStatus(
-        text
+        source
     ) {
 
         const status =
@@ -2278,11 +2519,58 @@
 
 
         if (
-            status
+            !status
+        ) {
+            return;
+        }
+
+
+        if (
+            source ===
+            "api"
         ) {
 
             status.textContent =
-                text;
+                "GitHub Daten live aktualisiert";
+
+            return;
+
+        }
+
+
+        if (
+            source ===
+            "cache"
+        ) {
+
+            status.textContent =
+                "GitHub Daten aus lokalem Cache geladen";
+
+            return;
+
+        }
+
+
+        if (
+            source ===
+            "stale-cache"
+        ) {
+
+            status.textContent =
+                "Live-API momentan nicht verfügbar · gespeicherte GitHub Daten werden angezeigt";
+
+            return;
+
+        }
+
+
+        if (
+            source ===
+            "fallback"
+        ) {
+
+            status.textContent =
+                "Live-API momentan nicht verfügbar · Fallback-Daten werden angezeigt";
 
         }
 
@@ -2299,9 +2587,7 @@
         if (
             requestPromise
         ) {
-
             return requestPromise;
-
         }
 
 
@@ -2314,121 +2600,56 @@
                 createDashboard();
 
 
-                updateStatus(
-                    "GitHub Daten werden geladen..."
+                const status =
+                    document.querySelector(
+                        "#github-status"
+                    );
+
+
+                if (
+                    status
+                ) {
+
+                    status.textContent =
+                        "GitHub Daten werden geladen...";
+
+                }
+
+
+                const data =
+                    await requestGitHubData();
+
+
+                repositories =
+                    prepareRepositories(
+                        data.repositories
+                    );
+
+
+                renderStatistics(
+                    data.profile,
+                    repositories,
+                    data.commits
                 );
 
 
-                try {
-
-                    const data =
-                        await requestGitHubData();
+                renderFilters();
 
 
-                    repositories =
-                        prepareRepositories(
-                            data.repositories
-                        );
+                initialiseFilters();
 
 
-                    renderStatistics(
-                        data.profile,
-                        repositories,
-                        data.commits
-                    );
+                renderRepositories();
 
 
-                    renderFilters();
+                renderActivity(
+                    data.commits
+                );
 
 
-                    initialiseFilters();
-
-
-                    renderRepositories();
-
-
-                    renderActivity(
-                        data.commits
-                    );
-
-
-                    updateStatus(
-
-                        data.source ===
-                        "cache"
-
-                            ?
-
-                            "GitHub Daten aus lokalem Cache geladen"
-
-                            :
-
-                            "GitHub Daten live aktualisiert"
-
-                    );
-
-
-                } catch (
-                    error
-                ) {
-
-                    console.error(
-                        "GitHub dashboard error:",
-                        error
-                    );
-
-
-                    updateStatus(
-                        "GitHub Daten konnten momentan nicht geladen werden"
-                    );
-
-
-                    const repositoryContainer =
-                        document.querySelector(
-                            "#github-repositories"
-                        );
-
-
-                    const activityContainer =
-                        document.querySelector(
-                            "#github-activity-list-v2"
-                        );
-
-
-                    if (
-                        repositoryContainer
-                    ) {
-
-                        repositoryContainer.innerHTML =
-                            `
-
-                            <div class="github-empty-v2">
-                                Repository-Daten sind
-                                momentan nicht verfügbar.
-                            </div>
-
-                            `;
-
-                    }
-
-
-                    if (
-                        activityContainer
-                    ) {
-
-                        activityContainer.innerHTML =
-                            `
-
-                            <div class="github-empty-v2">
-                                Commit-Aktivität ist
-                                momentan nicht verfügbar.
-                            </div>
-
-                            `;
-
-                    }
-
-                }
+                updateStatus(
+                    data.source
+                );
 
             })();
 
